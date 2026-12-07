@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+* text=auto eol=lf
+*.sh text eol=lf linguist-language=Shell
+*.zsh text eol=lf linguist-language=Shell
+*.fish text eol=lf linguist-language=Fish
+completions/zsh/_agy text eol=lf linguist-language=Shell
+completions/bash/agy text eol=lf linguist-language=Shell
+oh-my-zsh/plugins/agy/completions/_agy text eol=lf linguist-language=Shell
+upstream/antigravity-cli/embeds/_agy text eol=lf linguist-language=Shell
+upstream/antigravity-cli/embeds/agy.bash text eol=lf linguist-language=Shell
+upstream/antigravity-cli/embeds/agy.fish text eol=lf linguist-language=Fish
