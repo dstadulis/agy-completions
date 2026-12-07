@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+name: Feature / CLI Sync Request
+description: Request support for newly added Google Antigravity CLI flags or subcommands
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: New CLI flag or subcommand
+      description: Paste the relevant `agy --help` output or reference documentation.
+    validations:
+      required: true
