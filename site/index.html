@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en" data-kernel="machdyne-zeitlos" data-mode="white">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>agy-completions :: Zsh / Bash / Fish Tab-Completion for Google Antigravity CLI</title>
+  <meta name="description" content="Full-viewport interactive Zsh Tab-completion simulator, symlink installer, and cold-login-shell verification for Google Antigravity CLI (agy / antigravity)." />
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    :root {
+      /* Integer 2x desktop workstation scale on canonical 2px (--ak-unit) grid per SPEC.md 3.1 */
+      --agy-mono-clean: 'Tamzen', 'Misc Fixed', 'Terminus', 'IBM Plex Mono', 'Monaco', 'Courier New', monospace;
+      --agy-ui-clean: 'Tamzen', 'Misc Fixed', 'Terminus', 'Courier New', 'Monaco', monospace;
+      --agy-bezel: calc(var(--ak-unit) * 3);          /* 6px outer WM bezel */
+      --agy-pane-gap: calc(var(--ak-unit) * 4);       /* 8px tiled window gutter */
+      --agy-titlebar-h: calc(var(--ak-titlebar-height) * 2); /* 24px (2x 12px HiDPI CSS scale) */
+      --agy-glyph-box: calc(var(--ak-unit) * 5);      /* 10px window control square */
+      --agy-btn-h: calc(var(--ak-unit) * 14);         /* 28px discrete button height */
+      --agy-btn-gap: calc(var(--ak-unit) * 3);        /* 6px discrete button gutter */
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: var(--ak-radius) !important;
+      box-shadow: var(--ak-shadow) !important;
+      text-shadow: none !important;
+      transition: none !important;
+      animation: none !important;
+    }
+
+    html {
+      width: 100%;
+      height: 100%;
+      background-color: var(--ak-ground);
+      color: var(--ak-signal);
+    }
+
+    body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--ak-ground);
+      background-image: var(--ak-dither-bayer-sparse-12);
+      color: var(--ak-signal);
+      font-family: var(--agy-mono-clean);
+      font-size: 14px;
+      line-height: 20px;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: unset;
+      font-smooth: never;
+      image-rendering: pixelated;
+      display: flex;
+      flex-direction: column;
+    }
+
+    svg {
+      shape-rendering: crispEdges;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    a {
+      color: var(--ak-signal);
+      text-decoration: underline;
+    }
+
+    a:active {
+      background-color: var(--ak-signal);
+      color: var(--ak-ground);
+    }
+
+    /* Full-Viewport Tiled Workstation Grid (100vw x 100dvh, zero wasted margins) */
+    .workbench {
+      width: 100%;
+      flex: 1;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: var(--agy-bezel);
+      display: grid;
+      grid-template-rows: auto minmax(248px, 1fr) auto auto;
+      gap: var(--agy-pane-gap);
+    }
+
+    /* Top System Masthead */
+    .masthead {
+      border: var(--ak-border-width) solid var(--ak-signal);
+      background-color: var(--ak-ground);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-family: var(--ak-font-display);
+      font-size: var(--ak-text-display-stroke-size);
+      line-height: var(--ak-text-display-stroke-leading);
+      font-weight: normal;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-tag {
+      font-family: var(--agy-ui-clean);
+      font-size: 12px;
+      line-height: 16px;
+      border: var(--ak-border-width) solid var(--ak-signal);
+      padding: 1px 6px;
+    }
+
+    .brand-sub {
+      font-family: var(--agy-mono-clean);
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .masthead-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--agy-btn-gap);
+    }
+
+    .micro-label {
+      font-family: var(--agy-ui-clean);
+      font-size: 13px;
+      line-height: 18px;
+      margin-right: 2px;
+    }
+
+    /* Discrete 1px Zeitlos Rectangular Buttons */
+    .z-btn {
+      height: var(--agy-btn-h);
+      padding: 0 10px;
+      background-color: var(--ak-ground);
+      color: var(--ak-signal);
+      border: var(--ak-border-width) solid var(--ak-signal);
+      font-family: var(--agy-ui-clean);
+      font-size: 13px;
+      line-height: 26px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .z-btn-compact {
+      height: 24px;
+      padding: 0 8px;
+      font-size: 12px;
+      line-height: 22px;
+    }
+
+    .z-btn[aria-pressed="true"],
+    .z-btn[data-active="true"],
+    .z-btn:active {
+      background-color: var(--ak-signal);
+      color: var(--ak-ground);
+    }
+
+    .z-btn:focus-visible {
+      outline: var(--ak-border-width) solid var(--ak-signal);
+      outline-offset: 1px;
+    }
+
+    /* Window Manager Chrome (sw/apps/wm) */
+    .z-win {
+      min-width: 0;
+      min-height: 0;
+      background-color: var(--ak-ground);
+      color: var(--ak-signal);
+      border: var(--ak-border-width) solid var(--ak-signal);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .z-titlebar {
+      height: var(--agy-titlebar-h);
+      min-height: var(--agy-titlebar-h);
+      border-bottom: var(--ak-border-width) solid var(--ak-signal);
+      background-color: var(--ak-ground);
+      color: var(--ak-signal);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 0 10px;
+      font-family: var(--agy-ui-clean);
+      font-size: 13px;
+      line-height: 22px;
+      user-select: none;
+      cursor: default;
+    }
+
+    /* AX-03: Bitwise-NOT single-window focus inversion */
+    .z-win[data-focused="true"] > .z-titlebar {
+      background-color: var(--ak-signal);
+      color: var(--ak-ground);
+    }
+
+    .z-win-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .z-glyph-shade {
+      width: var(--agy-glyph-box);
+      height: var(--agy-glyph-box);
+      border-top: 2px solid currentColor;
+      border-bottom: 1px solid currentColor;
+      display: inline-block;
+    }
+
+    .z-glyph-close {
+      width: var(--agy-glyph-box);
+      height: var(--agy-glyph-box);
+      border: 1px solid currentColor;
+      display: inline-block;
+    }
+
+    .z-client {
+      min-width: 0;
+      min-height: 0;
+      background-color: var(--ak-ground);
+      color: var(--ak-signal);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Scenario Toolbar inside Terminal Window */
+    .scenario-bar {
+      border-bottom: var(--ak-border-width) solid var(--ak-signal);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: var(--ak-ground);
+    }
+
+    .scenario-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--agy-btn-gap);
+    }
+
+    .scenario-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--agy-btn-gap);
+    }
+
+    /* Interactive Terminal Viewport (Expands to fill available viewport height) */
+    .term-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      padding: 14px 16px;
+      font-family: var(--agy-mono-clean);
+      font-size: 16px;
+      line-height: 24px;
+      cursor: text;
+      outline: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sr-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      border: 0;
+      white-space: nowrap;
+    }
+
+    .term-history {
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .term-history:empty {
+      display: none;
+    }
+
+    .term-prompt-line {
+      white-space: pre-wrap;
+      word-break: break-all;
+      min-height: 24px;
+      font-size: 16px;
+      line-height: 24px;
+    }
+
+    .prompt-sigil {
+      user-select: none;
+    }
+
+    .term-cursor {
+      background-color: var(--ak-signal);
+      color: var(--ak-ground);
+      display: inline-block;
+      min-width: 10px;
+    }
+
+    .z-win[data-focused="false"] .term-cursor {
+      background-color: var(--ak-ground);
+      color: var(--ak-signal);
+      outline: 1px solid var(--ak-signal);
+      outline-offset: -1px;
+    }
+
+    /* Zsh _describe Completion Output */
+    .comp-panel {
+      flex: 1;
+      min-height: 0;
+      border-top: var(--ak-border-width) solid var(--ak-signal);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .comp-panel[hidden] {
+      display: none;
+    }
+
+    .comp-group-header {
+      font-family: var(--agy-ui-clean);
+      font-size: 13px;
+      line-height: 18px;
+    }
+
+    .comp-grid-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 96px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 14px;
+    }
+
+    .comp-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+
+    .comp-list.two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .comp-list.two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .comp-row {
+      display: grid;
+      grid-template-columns: minmax(210px, max-content) minmax(0, 1fr);
+      gap: 14px;
+      padding: 2px 6px;
+      font-size: 14px;
+      line-height: 20px;
+      cursor: pointer;
+    }
+
+    .comp-row[data-selected="true"],
+    .comp-row:active {
+      background-color: var(--ak-signal);
+      color: var(--ak-ground);
+    }
+
+    .comp-cand {
+      white-space: pre;
+    }
+
+    .comp-desc {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* 1bpp Scrollbar (8px thumb inset 3px per SPEC.md 3.2) */
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    .comp-grid-wrap::-webkit-scrollbar {
+      width: 11px;
+      height: 11px;
+      background-color: var(--ak-ground);
+    }
+
+    html::-webkit-scrollbar-thumb,
+    body::-webkit-scrollbar-thumb,
+    .comp-grid-wrap::-webkit-scrollbar-thumb {
+      background-color: var(--ak-signal);
+      border-right: var(--ak-scrollbar-inset) solid var(--ak-ground);
+    }
+
+    /* Terminal Status Footer */
+    .term-status {
+      border-top: var(--ak-border-width) solid var(--ak-signal);
+      padding: 6px 12px;
+      font-family: var(--agy-ui-clean);
+      font-size: 13px;
+      line-height: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Inline Key / Code Callout (1px solid Signal rectangle, zero tint) */
+    .inline-code {
+      border: var(--ak-border-width) solid currentColor;
+      padding: 0 5px;
+      font-family: var(--agy-ui-clean);
+      font-size: 12px;
+      line-height: 16px;
+      display: inline-block;
+    }
+
+    /* Lower Two-Window Documentation Grid */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--agy-pane-gap);
+      align-items: stretch;
+    }
+
+    @media (max-width: 1024px) {
+      .workbench {
+        grid-template-rows: auto minmax(340px, auto) auto auto;
+      }
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pane-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .code-box {
+      min-width: 0;
+      border: var(--ak-border-width) solid var(--ak-signal);
+      background-color: var(--ak-ground);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .code-box-head {
+      border-bottom: var(--ak-border-width) solid var(--ak-signal);
+      padding: 4px 6px 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--agy-ui-clean);
+      font-size: 12px;
+      line-height: 20px;
+    }
+
+    .code-pre {
+      padding: 8px 10px;
+      font-family: var(--agy-mono-clean);
+      font-size: 13px;
+      line-height: 19px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* 1px Dither Rule Strip */
+    .dither-strip {
+      height: 6px;
+      background-image: var(--ak-dither-stipple-25);
+      border-top: var(--ak-border-width) solid var(--ak-signal);
+      border-bottom: var(--ak-border-width) solid var(--ak-signal);
+    }
+
+    /* Full 1px Collapsed Grid Table (SPEC.md 3.2) */
+    .z-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--agy-mono-clean);
+      font-size: 13px;
+      line-height: 18px;
+    }
+
+    .z-table th,
+    .z-table td {
+      border: var(--ak-border-width) solid var(--ak-signal);
+      padding: 5px 8px;
+      text-align: left;
+      vertical-align: top;
+      font-weight: normal;
+      word-break: break-word;
+    }
+
+    @media (max-height: 840px) and (min-width: 1025px) {
+      :root {
+        --agy-bezel: calc(var(--ak-unit) * 2);
+        --agy-pane-gap: calc(var(--ak-unit) * 3);
+      }
+      .workbench {
+        grid-template-rows: auto minmax(180px, 1fr) auto auto;
+      }
+      .masthead {
+        padding: 6px 12px;
+      }
+      .scenario-bar {
+        padding: 6px 10px;
+      }
+      .term-viewport {
+        padding: 8px 12px;
+        gap: 6px;
+      }
+      .comp-grid-wrap {
+        min-height: 76px;
+      }
+      .pane-body {
+        padding: 8px 12px;
+        gap: 6px;
+      }
+      .code-pre {
+        padding: 6px 8px;
+      }
+      .z-table th,
+      .z-table td {
+        padding: 3px 6px;
+      }
+    }
+
+    /* Bottom Telemetry Bar */
+    .statusbar {
+      border: var(--ak-border-width) solid var(--ak-signal);
+      background-color: var(--ak-ground);
+      padding: 6px 12px;
+      font-family: var(--agy-ui-clean);
+      font-size: 12px;
+      line-height: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Shared 1-bit pixel-aligned Tab glyph symbol (12x9 blitter bitmap) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="glyph-tab" viewBox="0 0 12 9">
+        <rect x="0" y="4" width="9" height="1" fill="currentColor" />
+        <rect x="5" y="1" width="1" height="1" fill="currentColor" />
+        <rect x="6" y="2" width="1" height="1" fill="currentColor" />
+        <rect x="7" y="3" width="1" height="1" fill="currentColor" />
+        <rect x="7" y="5" width="1" height="1" fill="currentColor" />
+        <rect x="6" y="6" width="1" height="1" fill="currentColor" />
+        <rect x="5" y="7" width="1" height="1" fill="currentColor" />
+        <rect x="11" y="0" width="1" height="9" fill="currentColor" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="workbench">
+    <!-- Masthead & Runtime Phosphor Switcher -->
+    <header class="masthead">
+      <div class="brand-block">
+        <div class="brand-row">
+          <svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true">
+            <rect x="0" y="0" width="26" height="1" fill="currentColor" />
+            <rect x="0" y="19" width="26" height="1" fill="currentColor" />
+            <rect x="0" y="0" width="1" height="20" fill="currentColor" />
+            <rect x="25" y="0" width="1" height="20" fill="currentColor" />
+            <rect x="4" y="9" width="13" height="2" fill="currentColor" />
+            <rect x="13" y="6" width="2" height="1" fill="currentColor" />
+            <rect x="14" y="7" width="2" height="1" fill="currentColor" />
+            <rect x="15" y="8" width="2" height="1" fill="currentColor" />
+            <rect x="15" y="11" width="2" height="1" fill="currentColor" />
+            <rect x="14" y="12" width="2" height="1" fill="currentColor" />
+            <rect x="13" y="13" width="2" height="1" fill="currentColor" />
+            <rect x="20" y="5" width="2" height="10" fill="currentColor" />
+          </svg>
+          <h1 class="brand-title">agy-completions</h1>
+          <span class="brand-tag">v0.1.0</span>
+        </div>
+        <p class="brand-sub">
+          Tab-completion for Google Antigravity CLI (<span class="inline-code">agy</span> / <span class="inline-code">antigravity</span>) across Zsh, Bash, Fish &amp; Oh My Zsh.
+        </p>
+      </div>
+
+      <div class="masthead-controls">
+        <div class="control-group" id="mode-switcher" role="group" aria-label="Phosphor polarity">
+          <span class="micro-label">phosphor:</span>
+          <button type="button" class="z-btn" data-set-mode="white" aria-pressed="true">White</button>
+          <button type="button" class="z-btn" data-set-mode="amber" aria-pressed="false">Amber</button>
+          <button type="button" class="z-btn" data-set-mode="green" aria-pressed="false">Green</button>
+          <button type="button" class="z-btn" data-set-mode="paper" aria-pressed="false">Paper</button>
+        </div>
+        <a class="z-btn" href="https://github.com/dstadulis/agy-completions" rel="noopener">source [github]</a>
+      </div>
+    </header>
+
+    <!-- Window 1: Interactive Zsh Tab-Completion Simulator (Focused by default) -->
+    <section class="z-win" id="win-term" data-focused="true" aria-label="Interactive Zsh completion terminal">
+      <div class="z-titlebar">
+        <span>term :: zsh (_agy)</span>
+        <span class="z-win-controls" aria-hidden="true">
+          <span class="z-glyph-shade"></span>
+          <span class="z-glyph-close"></span>
+        </span>
+      </div>
+
+      <div class="z-client">
+        <div class="scenario-bar">
+          <div class="scenario-list" id="scenario-list" role="group" aria-label="Completion scenarios">
+            <span class="micro-label">scenarios:</span>
+            <button type="button" class="z-btn" data-scenario="agy --" aria-pressed="false"><span>agy --</span><svg width="12" height="9"><use href="#glyph-tab" /></svg></button>
+            <button type="button" class="z-btn" data-scenario="agy --eff" aria-pressed="false"><span>agy --eff</span><svg width="12" height="9"><use href="#glyph-tab" /></svg></button>
+            <button type="button" class="z-btn" data-scenario="agy --effort " aria-pressed="true"><span>agy --effort </span><svg width="12" height="9"><use href="#glyph-tab" /></svg></button>
+            <button type="button" class="z-btn" data-scenario="agy --model " aria-pressed="false"><span>agy --model </span><svg width="12" height="9"><use href="#glyph-tab" /></svg></button>
+            <button type="button" class="z-btn" data-scenario="agy --agent " aria-pressed="false"><span>agy --agent </span><svg width="12" height="9"><use href="#glyph-tab" /></svg></button>
+            <button type="button" class="z-btn" data-scenario="agy mcp " aria-pressed="false"><span>agy mcp </span><svg width="12" height="9"><use href="#glyph-tab" /></svg></button>
+            <button type="button" class="z-btn" data-scenario="agy plugin " aria-pressed="false"><span>agy plugin </span><svg width="12" height="9"><use href="#glyph-tab" /></svg></button>
+          </div>
+          <div class="scenario-actions">
+            <button type="button" class="z-btn" id="btn-tab" title="Trigger Zsh Tab completion"><span>Tab</span><svg width="12" height="9"><use href="#glyph-tab" /></svg></button>
+            <button type="button" class="z-btn" id="btn-clear" title="Reset command line">Clear</button>
+          </div>
+        </div>
+
+        <div class="term-viewport" id="term-viewport">
+          <input
+            id="term-input"
+            class="sr-input"
+            type="text"
+            autocapitalize="off"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            aria-label="Zsh command buffer; press Tab to complete"
+          />
+          <div class="term-history" id="term-history"></div>
+          <div class="term-prompt-line" aria-live="polite"><span class="prompt-sigil">user@workstation % </span><span id="buf-before"></span><span class="term-cursor" id="buf-cursor">&nbsp;</span><span id="buf-after"></span></div>
+
+          <div class="comp-panel" id="comp-panel" hidden>
+            <div class="comp-group-header" id="comp-header"></div>
+            <div class="comp-grid-wrap">
+              <div class="comp-list" id="comp-list" role="listbox" aria-label="Completion candidates"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="term-status">
+          <span>
+            keys: <span class="inline-code">Tab</span> complete / cycle
+            <span class="inline-code">Shift+Tab</span> prev
+            <span class="inline-code">Enter</span> run
+            <span class="inline-code">Ctrl+U</span> kill line
+            <span class="inline-code">Esc</span> close / exit
+          </span>
+          <span id="term-telemetry">compdef: _agy | matches: 5</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Windows 2 & 3: Install & Cold-Login-Shell Validation -->
+    <div class="split-grid">
+      <!-- Window 2: install.sh -->
+      <section class="z-win" id="win-install" data-focused="false" aria-label="Installation instructions">
+        <div class="z-titlebar">
+          <span>install.sh</span>
+          <span class="z-win-controls" aria-hidden="true">
+            <span class="z-glyph-close"></span>
+          </span>
+        </div>
+        <div class="z-client pane-body">
+          <p>
+            Symlink canonical completions into your local shell configuration and clear stale
+            <span class="inline-code">~/.zcompdump*</span> caches:
+          </p>
+
+          <div class="code-box">
+            <div class="code-box-head">
+              <span>sh :: clone &amp; symlink</span>
+              <button type="button" class="z-btn z-btn-compact" data-copy-target="snippet-install">Copy</button>
+            </div>
+            <pre class="code-pre" id="snippet-install">git clone https://github.com/dstadulis/agy-completions.git
+cd agy-completions
+./install.sh          # Zsh (Oh My Zsh or XDG fpath)
+./install.sh --all    # Zsh + Bash + Fish</pre>
+          </div>
+
+          <div class="dither-strip" aria-hidden="true"></div>
+
+          <table class="z-table" aria-label="Supported shell targets">
+            <thead>
+              <tr>
+                <th>Shell</th>
+                <th>Installed Symlink Path</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Zsh (OMZ)</td>
+                <td>${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/completions/_agy</td>
+              </tr>
+              <tr>
+                <td>Zsh (XDG)</td>
+                <td>~/.local/share/zsh/site-functions/_agy</td>
+              </tr>
+              <tr>
+                <td>Bash 3.2+</td>
+                <td>~/.local/share/bash-completion/completions/agy</td>
+              </tr>
+              <tr>
+                <td>Fish</td>
+                <td>~/.config/fish/completions/agy.fish</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Window 3: verify_login_zsh.sh -->
+      <section class="z-win" id="win-verify" data-focused="false" aria-label="Cold login shell verification">
+        <div class="z-titlebar">
+          <span>verify_login_zsh.sh</span>
+          <span class="z-win-controls" aria-hidden="true">
+            <span class="z-glyph-close"></span>
+          </span>
+        </div>
+        <div class="z-client pane-body">
+          <p>
+            Verify a freshly launched terminal loads <span class="inline-code">_agy</span> without inherited session variables via
+            <span class="inline-code">env -i</span> + <span class="inline-code">zsh -l -i</span>:
+          </p>
+
+          <div class="code-box">
+            <div class="code-box-head">
+              <span>zsh :: hermetic cold-login check</span>
+              <button type="button" class="z-btn z-btn-compact" data-copy-target="snippet-verify">Copy</button>
+            </div>
+            <pre class="code-pre" id="snippet-verify">env -i HOME="$HOME" USER="$USER" \
+  SHELL=/bin/zsh TERM=xterm-256color \
+  PATH=/usr/bin:/bin:/usr/sbin:/sbin \
+  zsh -l -i -c 'autoload +X _agy &amp;&amp; \
+    print -r -- "agy=${_comps[agy]:-NONE}" &amp;&amp; \
+    print -r -- "src=${functions_source[_agy]:-NONE}"'</pre>
+          </div>
+
+          <div class="code-box">
+            <div class="code-box-head">
+              <span>expected stdout</span>
+              <span>exit 0</span>
+            </div>
+            <pre class="code-pre">agy=_agy
+src=/Users/&lt;user&gt;/.oh-my-zsh/custom/completions/_agy</pre>
+          </div>
+
+          <p>
+            <span class="inline-code">compinit</span> registers <span class="inline-code">_agy</span> as a lazy autoload stub;
+            <span class="inline-code">autoload +X</span> resolves its source file. Non-rc shells
+            (<span class="inline-code">zsh -f</span>) skip <span class="inline-code">compinit</span>.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom System Telemetry Strip -->
+    <footer class="statusbar">
+      <span>LICENSE: MIT | CLI SPEC: agy v1.5.15 (25 flags, 13 subcommands)</span>
+      <span id="mode-telemetry">KERNEL: machdyne-zeitlos v1.0.0 @ 1bpp | WHITE (#000000 / #ffffff)</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const root = document.documentElement;
+      const windows = Array.from(document.querySelectorAll(".z-win"));
+      const termWin = document.getElementById("win-term");
+      const termViewport = document.getElementById("term-viewport");
+      const termInput = document.getElementById("term-input");
+      const termHistory = document.getElementById("term-history");
+      const bufBefore = document.getElementById("buf-before");
+      const bufCursor = document.getElementById("buf-cursor");
+      const bufAfter = document.getElementById("buf-after");
+      const compPanel = document.getElementById("comp-panel");
+      const compHeader = document.getElementById("comp-header");
+      const compList = document.getElementById("comp-list");
+      const termTelemetry = document.getElementById("term-telemetry");
+      const modeTelemetry = document.getElementById("mode-telemetry");
+      const scenarioBtns = Array.from(document.querySelectorAll("[data-scenario]"));
+
+      // AX-03: Single-window Bitwise-NOT focus law
+      function focusWindow(win) {
+        windows.forEach((w) => w.setAttribute("data-focused", w === win ? "true" : "false"));
+      }
+
+      windows.forEach((win) => {
+        win.addEventListener("mousedown", () => {
+          focusWindow(win);
+          if (win === termWin) {
+            setTimeout(() => termInput.focus({ preventScroll: true }), 0);
+          }
+        });
+      });
+
+      termInput.addEventListener("focus", () => {
+        focusWindow(termWin);
+      });
+
+      // Live Phosphor Polarity Switcher (0ms deterministic cut)
+      const modePoles = {
+        white: "WHITE (#000000 / #ffffff)",
+        amber: "AMBER (#0a0806 / #ffb000)",
+        green: "GREEN (#070a07 / #33ff6a)",
+        paper: "PAPER (#ffffff / #000000)",
+      };
+
+      document.getElementById("mode-switcher").addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-set-mode]");
+        if (!btn) return;
+        const mode = btn.getAttribute("data-set-mode");
+        root.setAttribute("data-mode", mode);
+        document.querySelectorAll("[data-set-mode]").forEach((b) => {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        modeTelemetry.textContent = "KERNEL: machdyne-zeitlos v1.0.0 @ 1bpp | " + modePoles[mode];
+      });
+
+      // Copy buttons with 0ms inverted feedback
+      function copyTextWithFallback(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).then(
+            () => true,
+            () => fallbackExecCopy(text)
+          );
+        }
+        return Promise.resolve(fallbackExecCopy(text));
+      }
+
+      function fallbackExecCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.className = "sr-input";
+        ta.setAttribute("readonly", "readonly");
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = Boolean(document.execCommand("copy"));
+        } catch (_e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+        let copyTimer = null;
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-copy-target");
+          const pre = document.getElementById(targetId);
+          if (!pre) return;
+          copyTextWithFallback(pre.textContent).then((ok) => {
+            if (copyTimer) clearTimeout(copyTimer);
+            btn.setAttribute("data-active", ok ? "true" : "false");
+            btn.textContent = ok ? "Copied" : "Failed";
+            copyTimer = setTimeout(() => {
+              btn.setAttribute("data-active", "false");
+              btn.textContent = "Copy";
+              copyTimer = null;
+            }, 900);
+          });
+        });
+      });
+
+      // Canonical Completion Specification mirrored from completions/zsh/_agy
+      const SUBCOMMANDS = [
+        { v: "acp", d: "Start the Agent Client Protocol (ACP) stdio server", s: " " },
+        { v: "agent", d: "List available agents", s: " " },
+        { v: "agents", d: "List available agents", s: " " },
+        { v: "changelog", d: "Show changelog and release notes", s: " " },
+        { v: "help", d: "Show help for subcommands", s: " " },
+        { v: "install", d: "Configure environment paths and shell settings", s: " " },
+        { v: "mcp", d: "Manage MCP servers (add, remove, list, enable, disable)", s: " " },
+        { v: "mic-serve", d: "Serve this machine's microphone to a CLI on another host", s: " " },
+        { v: "models", d: "List available models", s: " " },
+        { v: "plugin", d: "Manage plugins (install, uninstall, list, enable, disable)", s: " " },
+        { v: "plugins", d: "Manage plugins (alias for plugin)", s: " " },
+        { v: "remote-control", d: "Manage the remote-control background daemon", s: " " },
+        { v: "update", d: "Update CLI", s: " " },
+      ];
+
+      const MAIN_FLAGS = [
+        { v: "--add-dir", d: "Add a directory to the workspace (repeatable)", s: "=", rep: true, valType: "dir" },
+        { v: "--agent", d: "Agent for the current CLI session", s: "=", valType: "agent" },
+        { v: "-c", d: "Continue the most recent conversation", s: " ", excl: "conv", short: true },
+        { v: "--continue", d: "Continue the most recent conversation", s: " ", excl: "conv" },
+        { v: "--conversation", d: "Resume a previous conversation by ID", s: "=", excl: "conv", valType: "conv" },
+        { v: "--dangerously-skip-permissions", d: "Auto-approve all tool permission requests without prompting", s: " " },
+        { v: "--disable-slash-commands", d: "Disable slash command and skill expansion in print mode", s: " " },
+        { v: "--effort", d: "Reasoning effort for the current CLI session", s: "=", valType: "effort" },
+        { v: "-h", d: "Show help", s: " ", short: true },
+        { v: "--help", d: "Show help", s: " " },
+        { v: "-i", d: "Run an initial prompt interactively and continue the session", s: " ", excl: "prompt", short: true, takesArg: true },
+        { v: "--input-format", d: "Input format for print mode", s: "=", valType: "input-format" },
+        { v: "--json-schema", d: "JSON schema string or path to schema file for structured output", s: "=", valType: "file" },
+        { v: "--log-file", d: "Override CLI log file path", s: "=", valType: "file" },
+        { v: "--mode", d: "Set the agent execution mode for this session", s: "=", valType: "mode" },
+        { v: "--model", d: "Model for the current CLI session", s: "=", valType: "model" },
+        { v: "--new-project", d: "Create a new project for this session", s: " ", excl: "conv" },
+        { v: "--output-format", d: "Output format for print mode", s: "=", valType: "output-format" },
+        { v: "-p", d: "Run a single prompt non-interactively and print the response", s: " ", excl: "prompt", short: true, takesArg: true },
+        { v: "--print", d: "Run a single prompt non-interactively and print the response", s: "=", excl: "prompt", takesArg: true },
+        { v: "--print-timeout", d: "Time limit for print mode (0s waits until turn completes)", s: "=", valType: "timeout" },
+        { v: "--project", d: "Project ID or project name for the current CLI session", s: "=", takesArg: true },
+        { v: "--prompt", d: "Run a single prompt non-interactively and print the response", s: "=", excl: "prompt", takesArg: true },
+        { v: "--prompt-interactive", d: "Run an initial prompt interactively and continue the session", s: "=", excl: "prompt", takesArg: true },
+        { v: "--remote-agent", d: "Run conversations using remote agents", s: " " },
+        { v: "--remote-control", d: "Create a remote connection for the CLI session on start up", s: " " },
+        { v: "--sandbox", d: "Run in a sandbox with terminal restrictions enabled", s: " " },
+        { v: "--settings", d: "Session-only settings JSON object or path to settings file", s: "=", valType: "file" },
+        { v: "--version", d: "Show CLI version", s: " " },
+      ];
+
+      const VALUE_SETS = {
+        effort: {
+          title: "effort",
+          items: [
+            { v: "low", d: "Fastest responses with minimal thinking", s: " " },
+            { v: "medium", d: "Balanced speed and reasoning", s: " " },
+            { v: "high", d: "Deep reasoning for complex tasks", s: " " },
+            { v: "xhigh", d: "Extended reasoning effort", s: " " },
+            { v: "max", d: "Maximum reasoning depth", s: " " },
+          ],
+        },
+        mode: {
+          title: "execution mode",
+          items: [
+            { v: "accept-edits", d: "Automatically accept file edits", s: " " },
+            { v: "auto", d: "Autonomous execution mode", s: " " },
+            { v: "plan", d: "Plan before making changes", s: " " },
+          ],
+        },
+        "input-format": {
+          title: "input format",
+          items: [
+            { v: "text", d: "Plain text prompt input (default)", s: " " },
+            { v: "stream-json", d: "Read one NDJSON message per line from stdin", s: " " },
+          ],
+        },
+        "output-format": {
+          title: "output format",
+          items: [
+            { v: "text", d: "Human-readable plain text output (default)", s: " " },
+            { v: "json", d: "Structured JSON result object", s: " " },
+            { v: "stream-json", d: "Streaming NDJSON events", s: " " },
+          ],
+        },
+        timeout: {
+          title: "duration",
+          items: [
+            { v: "0s", d: "Wait until the turn completes (default)", s: " " },
+            { v: "30s", d: "30 second timeout", s: " " },
+            { v: "1m", d: "1 minute timeout", s: " " },
+            { v: "5m", d: "5 minute timeout", s: " " },
+            { v: "10m", d: "10 minute timeout", s: " " },
+            { v: "30m", d: "30 minute timeout", s: " " },
+            { v: "1h", d: "1 hour timeout", s: " " },
+          ],
+        },
+        model: {
+          title: "model",
+          twoCol: true,
+          items: [
+            { v: "gemini-4-carbon-high", d: "Gemini 4 Carbon (High)", s: " " },
+            { v: "gemini-4-carbon-medium", d: "Gemini 4 Carbon (Medium)", s: " " },
+            { v: "gemini-4-carbon-low", d: "Gemini 4 Carbon (Low)", s: " " },
+            { v: "gemini-4-hydrogen-xhigh", d: "Gemini 4 Hydrogen (XHigh)", s: " " },
+            { v: "gemini-4-hydrogen-high", d: "Gemini 4 Hydrogen (High)", s: " " },
+            { v: "gemini-4-hydrogen-medium", d: "Gemini 4 Hydrogen (Medium)", s: " " },
+            { v: "gemini-4-hydrogen-low", d: "Gemini 4 Hydrogen (Low)", s: " " },
+            { v: "gemini-4-neon-xhigh", d: "Gemini 4 Neon (XHigh)", s: " " },
+            { v: "gemini-4-neon-high", d: "Gemini 4 Neon (High)", s: " " },
+            { v: "gemini-4-neon-medium", d: "Gemini 4 Neon (Medium)", s: " " },
+            { v: "gemini-4-neon-low", d: "Gemini 4 Neon (Low)", s: " " },
+            { v: "gemini-pro-orchestrator", d: "Orchestrator (Carbon)", s: " " },
+            { v: "gemini-pro-orchestrator-argon", d: "Orchestrator (Argon)", s: " " },
+            { v: "gemini-pro-orchestrator-neon", d: "Orchestrator (Neon)", s: " " },
+            { v: "claude-opus-5-5-high", d: "Claude Opus 5.5 (High)", s: " " },
+            { v: "claude-opus-5-5-medium", d: "Claude Opus 5.5 (Medium)", s: " " },
+            { v: "claude-opus-5-5-low", d: "Claude Opus 5.5 (Low)", s: " " },
+            { v: "claude-sonnet-5-5-high", d: "Claude Sonnet 5.5 (High)", s: " " },
+            { v: "claude-sonnet-5-5-medium", d: "Claude Sonnet 5.5 (Medium)", s: " " },
+            { v: "claude-sonnet-5-5-low", d: "Claude Sonnet 5.5 (Low)", s: " " },
+          ],
+        },
+        agent: {
+          title: "agent",
+          items: [
+            { v: "self", d: "Default agent inheriting full session configuration", s: " " },
+            { v: "research", d: "Read-only codebase exploration and research agent", s: " " },
+            { v: "image-generator", d: "Image generation and editing agent", s: " " },
+            { v: "security-auditor", d: "Audits code for security vulnerabilities (.agents/agents/)", s: " " },
+          ],
+        },
+        conv: {
+          title: "conversation ID",
+          items: [
+            { v: "01936d8a-4f10-7b2c-9a01-3e5d7f9c1204", d: "Last active 2026-12-04 08:40", s: " " },
+            { v: "01936c12-8a44-7e09-b450-91c2a04e8810", d: "Last active 2026-12-03 17:15", s: " " },
+          ],
+        },
+        dir: {
+          title: "directory",
+          items: [
+            { v: "completions/", d: "Shell completion scripts", s: "" },
+            { v: "oh-my-zsh/", d: "Standalone Oh My Zsh plugin", s: "" },
+            { v: "tests/", d: "Hermetic Zsh PTY & Bash test suites", s: "" },
+            { v: "upstream/", d: "Go stdlib completion subcommand", s: "" },
+          ],
+        },
+        file: {
+          title: "file",
+          items: [
+            { v: "settings.json", d: "Session configuration file", s: " " },
+            { v: "schema.json", d: "Structured output JSON schema", s: " " },
+          ],
+        },
+      };
+
+      const MCP_SUBS = [
+        { v: "add", d: "Add or update an MCP server configuration", s: " " },
+        { v: "remove", d: "Remove an MCP server configuration", s: " " },
+        { v: "list", d: "List all configured MCP servers", s: " " },
+        { v: "enable", d: "Enable an MCP server", s: " " },
+        { v: "disable", d: "Disable an MCP server", s: " " },
+      ];
+
+      const PLUGIN_SUBS = [
+        { v: "list", d: "List installed plugins", s: " " },
+        { v: "import", d: "Import plugins from gemini, claude, or a directory", s: " " },
+        { v: "install", d: "Install a plugin directory or plugin@marketplace target", s: " " },
+        { v: "uninstall", d: "Uninstall an installed plugin", s: " " },
+        { v: "enable", d: "Enable an installed plugin", s: " " },
+        { v: "disable", d: "Disable an installed plugin", s: " " },
+        { v: "validate", d: "Validate a plugin manifest and directory structure", s: " " },
+        { v: "link", d: "Generate a link to a plugin marketplace", s: " " },
+        { v: "help", d: "Show plugin command help", s: " " },
+      ];
+
+      const RC_SUBS = [
+        { v: "start", d: "Register and start the remote-control daemon", s: " " },
+        { v: "status", d: "Show the remote-control daemon status", s: " " },
+        { v: "stop", d: "Stop the daemon and unregister it", s: " " },
+      ];
+
+      const ACP_FLAGS = [
+        { v: "--add-dir", d: "Add a directory to the workspace (repeatable)", s: "=" },
+        { v: "--agent", d: "Agent for the ACP session", s: "=" },
+        { v: "--app-data-dir", d: "Path where application data is stored", s: "=" },
+        { v: "--dangerously-skip-permissions", d: "Auto-approve all tool permission requests", s: " " },
+        { v: "--disable-telemetry", d: "Disable telemetry", s: " " },
+        { v: "--gemini-dir", d: "Path where Gemini files are stored", s: "=" },
+        { v: "--help", d: "Show help", s: " " },
+        { v: "--ide-mcp-port", d: "Port for host IDE tools MCP server", s: "=" },
+        { v: "--include-default-customizations", d: "Include default customizations", s: " " },
+        { v: "--log-file", d: "Override ACP log file path", s: "=" },
+        { v: "--login", d: "Log in with Google interactively, then exit", s: " " },
+        { v: "--process-per-session", d: "Serve each session from an isolated worker process", s: " " },
+        { v: "--sandbox", d: "Run in a sandbox with terminal restrictions enabled", s: " " },
+        { v: "--stdio", d: "Use stdio JSON-RPC transport (default)", s: " " },
+      ];
+
+      function splitCommandLine(text) {
+        const tokens = [];
+        let cur = "";
+        let start = 0;
+        let inQuote = null;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (inQuote) {
+            cur += ch;
+            if (ch === inQuote) inQuote = null;
+          } else if (ch === "'" || ch === '"') {
+            if (cur === "") start = i;
+            inQuote = ch;
+            cur += ch;
+          } else if (/\s/.test(ch)) {
+            if (cur !== "") {
+              tokens.push({ word: cur, start: start, end: i });
+              cur = "";
+            }
+            start = i + 1;
+          } else {
+            if (cur === "") start = i;
+            cur += ch;
+          }
+        }
+        if (cur !== "") {
+          tokens.push({ word: cur, start: start, end: text.length });
+        } else {
+          tokens.push({ word: "", start: text.length, end: text.length });
+        }
+        return tokens;
+      }
+
+      function longestCommonPrefix(strings) {
+        if (!strings.length) return "";
+        let prefix = strings[0];
+        for (let i = 1; i < strings.length; i++) {
+          while (strings[i].indexOf(prefix) !== 0) {
+            prefix = prefix.slice(0, -1);
+            if (!prefix) return "";
+          }
+        }
+        return prefix;
+      }
+
+      function findFlagSpec(token) {
+        const bare = token.split("=")[0];
+        return MAIN_FLAGS.find((f) => f.v === bare) || null;
+      }
+
+      function resolveCompletions(lineBeforeCursor) {
+        const toks = splitCommandLine(lineBeforeCursor);
+        const curTok = toks[toks.length - 1];
+        const cur = curTok.word;
+
+        if (toks.length === 1) {
+          const cmds = [
+            { v: "agy", d: "Google Antigravity CLI", s: " " },
+            { v: "antigravity", d: "Google Antigravity CLI (full binary alias)", s: " " },
+          ].filter((c) => c.v.startsWith(cur));
+          return { title: "command", items: cmds, replaceStart: curTok.start };
+        }
+
+        const cmd = toks[0].word;
+        if (cmd !== "agy" && cmd !== "antigravity" && !cmd.endsWith("/agy")) {
+          return { title: "argument", items: [], replaceStart: curTok.start };
+        }
+
+        let subcmd = null;
+        let subIdx = -1;
+        const usedFlags = new Set();
+        const usedExcl = new Set();
+        let pendingValType = null;
+
+        for (let i = 1; i < toks.length - 1; i++) {
+          const w = toks[i].word;
+          if (pendingValType) {
+            pendingValType = null;
+            continue;
+          }
+          if (!subcmd) {
+            if (w.startsWith("-")) {
+              const bare = w.split("=")[0];
+              const spec = findFlagSpec(w);
+              usedFlags.add(bare);
+              if (spec && spec.excl) usedExcl.add(spec.excl);
+              if (w.indexOf("=") === -1 && spec && (spec.valType || spec.takesArg)) {
+                pendingValType = spec.valType || "arg";
+              }
+            } else {
+              subcmd = w;
+              subIdx = i;
+            }
+          }
+        }
+
+        if (!subcmd && cur.startsWith("--") && cur.indexOf("=") !== -1) {
+          const eqIdx = cur.indexOf("=");
+          const flagPart = cur.slice(0, eqIdx);
+          const valPart = cur.slice(eqIdx + 1);
+          const spec = findFlagSpec(flagPart);
+          if (spec && spec.valType && VALUE_SETS[spec.valType]) {
+            const vs = VALUE_SETS[spec.valType];
+            const filtered = vs.items.filter((it) => it.v.startsWith(valPart));
+            return {
+              title: vs.title,
+              twoCol: Boolean(vs.twoCol),
+              items: filtered,
+              replaceStart: curTok.start + eqIdx + 1,
+            };
+          }
+        }
+
+        if (!subcmd && pendingValType) {
+          if (VALUE_SETS[pendingValType]) {
+            const vs = VALUE_SETS[pendingValType];
+            const filtered = vs.items.filter((it) => it.v.startsWith(cur));
+            return {
+              title: vs.title,
+              twoCol: Boolean(vs.twoCol),
+              items: filtered,
+              replaceStart: curTok.start,
+            };
+          }
+          return { title: "prompt string", items: [], replaceStart: curTok.start };
+        }
+
+        if (subcmd) {
+          const subArgs = toks.slice(subIdx + 1, toks.length - 1).map((t) => t.word);
+
+          if (subcmd === "mcp") {
+            if (subArgs.length === 0) {
+              if (cur.startsWith("-")) {
+                const hf = [
+                  { v: "-h", d: "Show help", s: " " },
+                  { v: "--help", d: "Show help", s: " " },
+                ].filter((it) => it.v.startsWith(cur));
+                return { title: "option", items: hf, replaceStart: curTok.start };
+              }
+              return {
+                title: "mcp subcommand",
+                items: MCP_SUBS.filter((it) => it.v.startsWith(cur)),
+                replaceStart: curTok.start,
+              };
+            }
+            const msub = subArgs[0];
+            const prev = subArgs[subArgs.length - 1];
+            if (msub === "add") {
+              if (prev === "-t" || prev === "--type" || cur.startsWith("--type=")) {
+                const eq = cur.indexOf("=");
+                const vp = eq !== -1 ? cur.slice(eq + 1) : cur;
+                const rs = eq !== -1 ? curTok.start + eq + 1 : curTok.start;
+                const types = [
+                  { v: "stdio", d: "Local stdio executable server (default)", s: " " },
+                  { v: "http", d: "Remote Streamable HTTP server", s: " " },
+                ].filter((it) => it.v.startsWith(vp));
+                return { title: "server type", items: types, replaceStart: rs };
+              }
+              if (cur.startsWith("-")) {
+                const addFlags = [
+                  { v: "-H", d: 'HTTP header "Key: Value" (repeatable)', s: " " },
+                  { v: "--header", d: 'HTTP header "Key: Value" (repeatable)', s: "=" },
+                  { v: "-e", d: "Environment variable KEY=value (repeatable)", s: " " },
+                  { v: "--env", d: "Environment variable KEY=value (repeatable)", s: "=" },
+                  { v: "-t", d: "MCP server transport type", s: " " },
+                  { v: "--type", d: "MCP server transport type", s: "=" },
+                  { v: "-h", d: "Show help", s: " " },
+                  { v: "--help", d: "Show help", s: " " },
+                ].filter((it) => it.v.startsWith(cur));
+                return { title: "mcp add option", items: addFlags, replaceStart: curTok.start };
+              }
+            }
+            if (msub === "enable") {
+              return {
+                title: "MCP server (disabled)",
+                items: [{ v: "sqlite-mcp", d: "stdio (disabled) -- npx -y sqlite-mcp", s: " " }].filter((it) =>
+                  it.v.startsWith(cur)
+                ),
+                replaceStart: curTok.start,
+              };
+            }
+            if (msub === "disable") {
+              return {
+                title: "MCP server (enabled)",
+                items: [{ v: "github-mcp", d: "http (enabled) -- https://example.com/mcp", s: " " }].filter((it) =>
+                  it.v.startsWith(cur)
+                ),
+                replaceStart: curTok.start,
+              };
+            }
+            if (msub === "remove") {
+              return {
+                title: "MCP server",
+                items: [
+                  { v: "github-mcp", d: "http (enabled) -- https://example.com/mcp", s: " " },
+                  { v: "sqlite-mcp", d: "stdio (disabled) -- npx -y sqlite-mcp", s: " " },
+                ].filter((it) => it.v.startsWith(cur)),
+                replaceStart: curTok.start,
+              };
+            }
+          }
+
+          if (subcmd === "plugin" || subcmd === "plugins") {
+            if (subArgs.length === 0) {
+              return {
+                title: "plugin command",
+                items: PLUGIN_SUBS.filter((it) => it.v.startsWith(cur)),
+                replaceStart: curTok.start,
+              };
+            }
+            const psub = subArgs[0];
+            if (psub === "import") {
+              return {
+                title: "import source",
+                items: [
+                  { v: "gemini", d: "Import plugins from Gemini CLI", s: " " },
+                  { v: "claude", d: "Import plugins from Claude Code", s: " " },
+                ].filter((it) => it.v.startsWith(cur)),
+                replaceStart: curTok.start,
+              };
+            }
+            if (psub === "list" && cur.startsWith("-")) {
+              return {
+                title: "option",
+                items: [{ v: "--json", d: "Output installed plugins as JSON", s: " " }].filter((it) =>
+                  it.v.startsWith(cur)
+                ),
+                replaceStart: curTok.start,
+              };
+            }
+            if (psub === "validate" && cur.startsWith("-")) {
+              return {
+                title: "option",
+                items: [
+                  { v: "--strict", d: "Also fail on warnings", s: " " },
+                  { v: "--json", d: "Print validation report as JSON", s: " " },
+                  { v: "--help", d: "Show help", s: " " },
+                ].filter((it) => it.v.startsWith(cur)),
+                replaceStart: curTok.start,
+              };
+            }
+            if (psub === "enable") {
+              return {
+                title: "plugin (disabled)",
+                items: [{ v: "sample-disabled", d: "disabled plugin", s: " " }].filter((it) => it.v.startsWith(cur)),
+                replaceStart: curTok.start,
+              };
+            }
+            if (psub === "disable") {
+              return {
+                title: "plugin (enabled)",
+                items: [{ v: "sample-enabled", d: "enabled plugin", s: " " }].filter((it) => it.v.startsWith(cur)),
+                replaceStart: curTok.start,
+              };
+            }
+            if (psub === "uninstall") {
+              return {
+                title: "installed plugin",
+                items: [
+                  { v: "sample-enabled", d: "enabled plugin", s: " " },
+                  { v: "sample-disabled", d: "disabled plugin", s: " " },
+                ].filter((it) => it.v.startsWith(cur)),
+                replaceStart: curTok.start,
+              };
+            }
+          }
+
+          if (subcmd === "remote-control") {
+            if (subArgs.length === 0) {
+              return {
+                title: "remote-control subcommand",
+                items: RC_SUBS.filter((it) => it.v.startsWith(cur)),
+                replaceStart: curTok.start,
+              };
+            }
+            if (subArgs[0] === "start" && cur.startsWith("-")) {
+              return {
+                title: "option",
+                items: [
+                  { v: "--name", d: "Set instance name shown in Remote Control", s: "=" },
+                  { v: "--session", d: "Register daemon login-scoped (stops at logout)", s: " " },
+                  { v: "--help", d: "Show help", s: " " },
+                ].filter((it) => it.v.startsWith(cur)),
+                replaceStart: curTok.start,
+              };
+            }
+          }
+
+          if (subcmd === "acp") {
+            let pool = ACP_FLAGS.slice();
+            if (cur.indexOf("_") !== -1 || cur.startsWith("--worker")) {
+              pool = pool.concat([
+                { v: "--cli_dir_name", d: "Subdirectory under app_data_dir for CLI settings", s: "=" },
+                { v: "--cli_log_file", d: "Override ACP log file path", s: "=" },
+                { v: "--cloud_code_endpoint", d: "CCPA API URL", s: "=" },
+                { v: "--is_google3_workspace", d: "Whether running in Google environment", s: " " },
+                { v: "--override_user_agent_name", d: "Override user agent name", s: "=" },
+                { v: "--use_stubby_auth", d: "Use LOAS auth", s: " " },
+                { v: "--worker", d: "Serve a single session for an ACP front process", s: " " },
+              ]);
+            }
+            return {
+              title: "acp option",
+              twoCol: true,
+              items: pool.filter((it) => it.v.startsWith(cur)),
+              replaceStart: curTok.start,
+            };
+          }
+
+          if (subcmd === "install" && cur.startsWith("-")) {
+            return {
+              title: "install option",
+              items: [
+                { v: "--dir", d: "Target bin directory", s: "=" },
+                { v: "--skip-aliases", d: "Skip installing shell aliases", s: " " },
+                { v: "--skip-path", d: "Skip updating shell PATH", s: " " },
+                { v: "--help", d: "Show help", s: " " },
+              ].filter((it) => it.v.startsWith(cur)),
+              replaceStart: curTok.start,
+            };
+          }
+
+          if (subcmd === "mic-serve") {
+            const prev = subArgs[subArgs.length - 1];
+            if (prev === "--addr" || cur.startsWith("--addr=")) {
+              const eq = cur.indexOf("=");
+              const vp = eq !== -1 ? cur.slice(eq + 1) : cur;
+              const rs = eq !== -1 ? curTok.start + eq + 1 : curTok.start;
+              return {
+                title: "listen address",
+                items: [{ v: "127.0.0.1:4713", d: "Default loopback address and port", s: " " }].filter((it) =>
+                  it.v.startsWith(vp)
+                ),
+                replaceStart: rs,
+              };
+            }
+            if (cur.startsWith("-")) {
+              return {
+                title: "mic-serve option",
+                items: [
+                  { v: "--addr", d: "Listen address and port", s: "=" },
+                  { v: "--help", d: "Show help", s: " " },
+                ].filter((it) => it.v.startsWith(cur)),
+                replaceStart: curTok.start,
+              };
+            }
+          }
+
+          if (subcmd === "help" && subArgs.length === 0) {
+            return {
+              title: "subcommand",
+              items: SUBCOMMANDS.filter((it) => it.v !== "help" && it.v.startsWith(cur)),
+              replaceStart: curTok.start,
+            };
+          }
+
+          return { title: "argument", items: [], replaceStart: curTok.start };
+        }
+
+        if (cur.startsWith("-")) {
+          const wantLongOnly = cur.startsWith("--");
+          const flags = MAIN_FLAGS.filter((f) => {
+            if (wantLongOnly && f.short) return false;
+            if (!f.rep && usedFlags.has(f.v)) return false;
+            if (f.excl && usedExcl.has(f.excl)) return false;
+            return f.v.startsWith(cur);
+          });
+          return {
+            title: "option",
+            twoCol: flags.length > 8,
+            items: flags,
+            replaceStart: curTok.start,
+          };
+        }
+
+        if (usedFlags.size === 0) {
+          return {
+            title: "subcommand",
+            twoCol: true,
+            items: SUBCOMMANDS.filter((it) => it.v.startsWith(cur)),
+            replaceStart: curTok.start,
+          };
+        }
+
+        return { title: "prompt", items: [], replaceStart: curTok.start };
+      }
+
+      let buffer = "";
+      let cursor = 0;
+      let cycleState = null;
+
+      function syncDisplay() {
+        const before = buffer.slice(0, cursor);
+        const at = cursor < buffer.length ? buffer[cursor] : "\u00a0";
+        const after = cursor < buffer.length ? buffer.slice(cursor + 1) : "";
+        bufBefore.textContent = before;
+        bufCursor.textContent = at;
+        bufAfter.textContent = after;
+        termInput.value = buffer;
+      }
+
+      function closeMenu(telemetryMsg) {
+        cycleState = null;
+        compPanel.hidden = true;
+        compList.replaceChildren();
+        if (telemetryMsg) {
+          termTelemetry.textContent = telemetryMsg;
+        }
+      }
+
+      function renderMenu(state) {
+        compHeader.textContent = "-- " + state.title + " --";
+        compList.className = state.twoCol ? "comp-list two-col" : "comp-list";
+        compList.replaceChildren();
+        state.items.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "comp-row";
+          row.setAttribute("role", "option");
+          const isSel = state.selectedIndex === idx;
+          row.setAttribute("data-selected", isSel ? "true" : "false");
+          row.setAttribute("aria-selected", isSel ? "true" : "false");
+
+          const cand = document.createElement("span");
+          cand.className = "comp-cand";
+          cand.textContent = item.v + (item.s === "=" ? "=" : "");
+
+          const desc = document.createElement("span");
+          desc.className = "comp-desc";
+          desc.textContent = "-- " + item.d;
+
+          row.appendChild(cand);
+          row.appendChild(desc);
+
+          row.addEventListener("mousedown", (ev) => {
+            ev.preventDefault();
+            applyCandidate(state, idx, true);
+            termInput.focus({ preventScroll: true });
+          });
+
+          compList.appendChild(row);
+        });
+        compPanel.hidden = false;
+
+        if (state.selectedIndex >= 0 && compList.children[state.selectedIndex]) {
+          compList.children[state.selectedIndex].scrollIntoView({ block: "nearest" });
+        }
+      }
+
+      function applyCandidate(state, idx, finalize) {
+        const item = state.items[idx];
+        const inserted = item.v + item.s;
+        const tail = buffer.slice(state.replaceEnd);
+        const cleanTail = item.s === " " && tail.startsWith(" ") ? tail.slice(1) : tail;
+        buffer = buffer.slice(0, state.replaceStart) + inserted + cleanTail;
+        cursor = state.replaceStart + inserted.length;
+        state.replaceEnd = cursor;
+        state.selectedIndex = idx;
+        syncDisplay();
+        if (finalize) {
+          closeMenu("compdef: _agy | inserted '" + inserted.trim() + "'");
+        } else {
+          renderMenu(state);
+          termTelemetry.textContent =
+            "compdef: _agy | menu " + (idx + 1) + "/" + state.items.length + " (" + item.v + ")";
+        }
+      }
+
+      function triggerTab(reverse) {
+        focusWindow(termWin);
+
+        if (cycleState && cycleState.items.length > 1) {
+          const len = cycleState.items.length;
+          const next =
+            cycleState.selectedIndex < 0
+              ? reverse
+                ? len - 1
+                : 0
+              : (cycleState.selectedIndex + (reverse ? -1 : 1) + len) % len;
+          applyCandidate(cycleState, next, false);
+          return;
+        }
+
+        const before = buffer.slice(0, cursor);
+        const res = resolveCompletions(before);
+
+        if (!res.items.length) {
+          closeMenu("compdef: _agy | matches: 0");
+          return;
+        }
+
+        if (res.items.length === 1) {
+          const only = res.items[0];
+          const inserted = only.v + only.s;
+          const tail = buffer.slice(cursor);
+          const cleanTail = only.s === " " && tail.startsWith(" ") ? tail.slice(1) : tail;
+          buffer = buffer.slice(0, res.replaceStart) + inserted + cleanTail;
+          cursor = res.replaceStart + inserted.length;
+          syncDisplay();
+          const hint = only.s === "=" ? " (press Tab for values)" : "";
+          closeMenu("compdef: _agy | unique match -> " + inserted.trim() + hint);
+          return;
+        }
+
+        const typedSlice = buffer.slice(res.replaceStart, cursor);
+        const lcp = longestCommonPrefix(res.items.map((i) => i.v));
+        if (lcp.length > typedSlice.length) {
+          buffer = buffer.slice(0, res.replaceStart) + lcp + buffer.slice(cursor);
+          cursor = res.replaceStart + lcp.length;
+          syncDisplay();
+        }
+
+        cycleState = {
+          title: res.title,
+          twoCol: res.twoCol,
+          items: res.items,
+          replaceStart: res.replaceStart,
+          replaceEnd: cursor,
+          selectedIndex: -1,
+        };
+        renderMenu(cycleState);
+        termTelemetry.textContent = "compdef: _agy | matches: " + res.items.length;
+      }
+
+      function markActiveScenario(cmdText) {
+        scenarioBtns.forEach((b) => {
+          b.setAttribute("aria-pressed", b.getAttribute("data-scenario") === cmdText ? "true" : "false");
+        });
+      }
+
+      function loadScenario(cmdText) {
+        cycleState = null;
+        buffer = cmdText;
+        cursor = buffer.length;
+        markActiveScenario(cmdText);
+        syncDisplay();
+        triggerTab(false);
+      }
+
+      function executeLine() {
+        const trimmed = buffer.trim();
+        let out = "user@workstation % " + buffer;
+        if (trimmed) {
+          out += "\n[simulated zsh] ready to invoke: " + trimmed;
+        }
+        termHistory.textContent = out;
+        buffer = "agy ";
+        cursor = buffer.length;
+        markActiveScenario("");
+        syncDisplay();
+        closeMenu("compdef: _agy | ready");
+      }
+
+      termInput.addEventListener("keydown", (ev) => {
+        if (ev.key === "Tab") {
+          ev.preventDefault();
+          triggerTab(ev.shiftKey);
+          return;
+        }
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          if (!compPanel.hidden || cycleState) {
+            closeMenu("compdef: _agy | menu dismissed (press Esc again to leave terminal)");
+          } else {
+            termInput.blur();
+            termTelemetry.textContent = "compdef: _agy | focus released (Tab navigates UI)";
+          }
+          return;
+        }
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          if (cycleState && cycleState.selectedIndex >= 0) {
+            closeMenu("compdef: _agy | accepted '" + cycleState.items[cycleState.selectedIndex].v + "'");
+            return;
+          }
+          executeLine();
+          return;
+        }
+        if (ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+          const k = ev.key.toLowerCase();
+          if (k === "u") {
+            ev.preventDefault();
+            buffer = buffer.slice(cursor);
+            cursor = 0;
+            markActiveScenario("");
+            syncDisplay();
+            closeMenu("compdef: _agy | line cleared");
+            return;
+          }
+          if (k === "l") {
+            ev.preventDefault();
+            termHistory.textContent = "";
+            closeMenu("compdef: _agy | screen cleared");
+            return;
+          }
+          if (k === "a") {
+            ev.preventDefault();
+            cursor = 0;
+            syncDisplay();
+            return;
+          }
+          if (k === "e") {
+            ev.preventDefault();
+            cursor = buffer.length;
+            syncDisplay();
+            return;
+          }
+          if (k === "w") {
+            ev.preventDefault();
+            const left = buffer.slice(0, cursor).replace(/\S+\s*$/, "");
+            buffer = left + buffer.slice(cursor);
+            cursor = left.length;
+            markActiveScenario("");
+            syncDisplay();
+            closeMenu("compdef: _agy | word deleted");
+            return;
+          }
+        }
+        if (ev.key === "ArrowLeft") {
+          ev.preventDefault();
+          cursor = Math.max(0, cursor - 1);
+          cycleState = null;
+          syncDisplay();
+          return;
+        }
+        if (ev.key === "ArrowRight") {
+          ev.preventDefault();
+          cursor = Math.min(buffer.length, cursor + 1);
+          cycleState = null;
+          syncDisplay();
+          return;
+        }
+        if (ev.key === "Home") {
+          ev.preventDefault();
+          cursor = 0;
+          cycleState = null;
+          syncDisplay();
+          return;
+        }
+        if (ev.key === "End") {
+          ev.preventDefault();
+          cursor = buffer.length;
+          cycleState = null;
+          syncDisplay();
+          return;
+        }
+        if (ev.key === "Backspace") {
+          ev.preventDefault();
+          if (cursor > 0) {
+            buffer = buffer.slice(0, cursor - 1) + buffer.slice(cursor);
+            cursor -= 1;
+            markActiveScenario("");
+            syncDisplay();
+            closeMenu("compdef: _agy | editing");
+          }
+          return;
+        }
+        if (ev.key === "Delete") {
+          ev.preventDefault();
+          if (cursor < buffer.length) {
+            buffer = buffer.slice(0, cursor) + buffer.slice(cursor + 1);
+            markActiveScenario("");
+            syncDisplay();
+            closeMenu("compdef: _agy | editing");
+          }
+          return;
+        }
+        if (ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+          ev.preventDefault();
+          buffer = buffer.slice(0, cursor) + ev.key + buffer.slice(cursor);
+          cursor += 1;
+          markActiveScenario("");
+          syncDisplay();
+          closeMenu("compdef: _agy | press Tab to complete");
+        }
+      });
+
+      termInput.addEventListener("paste", (ev) => {
+        ev.preventDefault();
+        const text = (ev.clipboardData ? ev.clipboardData.getData("text") : "").replace(/[\r\n]+/g, " ");
+        if (!text) return;
+        buffer = buffer.slice(0, cursor) + text + buffer.slice(cursor);
+        cursor += text.length;
+        markActiveScenario("");
+        syncDisplay();
+        closeMenu("compdef: _agy | press Tab to complete");
+      });
+
+      termViewport.addEventListener("click", () => {
+        focusWindow(termWin);
+        termInput.focus({ preventScroll: true });
+      });
+
+      document.getElementById("scenario-list").addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-scenario]");
+        if (!btn) return;
+        loadScenario(btn.getAttribute("data-scenario"));
+        termInput.focus({ preventScroll: true });
+      });
+
+      document.getElementById("btn-tab").addEventListener("click", () => {
+        triggerTab(false);
+        termInput.focus({ preventScroll: true });
+      });
+
+      document.getElementById("btn-clear").addEventListener("click", () => {
+        termHistory.textContent = "";
+        buffer = "agy ";
+        cursor = buffer.length;
+        markActiveScenario("");
+        syncDisplay();
+        closeMenu("compdef: _agy | ready");
+        termInput.focus({ preventScroll: true });
+      });
+
+      // Boot into live `agy --effort <TAB>` demonstration and focus terminal input
+      loadScenario("agy --effort ");
+      termInput.focus({ preventScroll: true });
+    })();
+  </script>
+</body>
+</html>
