@@ -1,0 +1,102 @@
+{
+  "cli_version_verified": "1.5.15",
+  "commands": ["agy", "antigravity"],
+  "top_level_long_flags": [
+    "--add-dir",
+    "--agent",
+    "--continue",
+    "--conversation",
+    "--dangerously-skip-permissions",
+    "--disable-slash-commands",
+    "--effort",
+    "--help",
+    "--input-format",
+    "--json-schema",
+    "--log-file",
+    "--mode",
+    "--model",
+    "--new-project",
+    "--output-format",
+    "--print",
+    "--print-timeout",
+    "--project",
+    "--prompt",
+    "--prompt-interactive",
+    "--remote-agent",
+    "--remote-control",
+    "--sandbox",
+    "--settings",
+    "--version"
+  ],
+  "top_level_short_flags": ["-c", "-h", "-i", "-p"],
+  "enums": {
+    "--effort": ["low", "medium", "high", "xhigh", "max"],
+    "--input-format": ["text", "stream-json"],
+    "--output-format": ["text", "json", "stream-json"],
+    "--mode": ["accept-edits", "auto", "plan"]
+  },
+  "subcommands": {
+    "acp": {
+      "flags": [
+        "--add-dir",
+        "--agent",
+        "--app-data-dir",
+        "--dangerously-skip-permissions",
+        "--disable-telemetry",
+        "--gemini-dir",
+        "--help",
+        "--ide-mcp-port",
+        "--include-default-customizations",
+        "--log-file",
+        "--login",
+        "--process-per-session",
+        "--sandbox",
+        "--stdio"
+      ]
+    },
+    "agent": { "flags": ["--help"] },
+    "agents": { "flags": ["--help"] },
+    "changelog": { "flags": ["--help"] },
+    "help": { "flags": [] },
+    "install": {
+      "flags": ["--dir", "--skip-aliases", "--skip-path", "--help"]
+    },
+    "mcp": {
+      "flags": ["--help"],
+      "subcommands": {
+        "add": { "flags": ["--header", "--env", "--type", "--help"], "enums": { "--type": ["stdio", "http"] } },
+        "remove": { "flags": ["--help"] },
+        "list": { "flags": ["--help"] },
+        "enable": { "flags": ["--help"] },
+        "disable": { "flags": ["--help"] }
+      }
+    },
+    "mic-serve": {
+      "flags": ["--addr", "--help"]
+    },
+    "models": { "flags": ["--help"] },
+    "plugin": {
+      "subcommands": {
+        "list": { "flags": ["--json"] },
+        "import": { "sources": ["gemini", "claude"] },
+        "install": {},
+        "uninstall": {},
+        "enable": {},
+        "disable": {},
+        "validate": { "flags": ["--strict", "--json", "--help"] },
+        "link": {},
+        "help": {}
+      }
+    },
+    "plugins": { "alias_of": "plugin" },
+    "remote-control": {
+      "flags": ["--help"],
+      "subcommands": {
+        "start": { "flags": ["--name", "--session", "--help"] },
+        "status": { "flags": ["--help"] },
+        "stop": { "flags": ["--help"] }
+      }
+    },
+    "update": { "flags": ["--help"] }
+  }
+}
