@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+name: Bug Report
+description: Report a shell completion or installer defect
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the broken or missing completion behavior.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Shell & OS version
+      placeholder: e.g. zsh 5.9 on macOS 15 / bash 5.2 on Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      placeholder: Exact command prefix before pressing <TAB>
+    validations:
+      required: true
