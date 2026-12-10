@@ -40,17 +40,19 @@ agy-completions/
 │   └── sync-copies.sh                  # Syncs canonical scripts into OMZ and Go embed dirs
 ├── docs/UPSTREAMING.md                 # Playbook for upstreaming to all 4 targets
 ├── site/                               # Interactive 1bpp GitHub Pages Tab-completion demo
-├── tests/                              # Hermetic Zsh PTY, Bash, OMZ plugin, and git staging tests
-├── install.sh                          # Symlink installer (Zsh / OMZ / Bash / Fish)
-└── uninstall.sh                        # Symlink uninstaller
+├── tests/                              # Hermetic Zsh PTY, Bash, POSIX /bin/sh, OMZ, and staging tests
+├── install.sh                          # POSIX /bin/sh symlink installer ($SHELL auto-detection)
+└── uninstall.sh                        # POSIX /bin/sh symlink uninstaller
 ```
 
 ## Quick Install
 
 ### Symlink Installer (Recommended for Local Checkouts)
 
+`install.sh` and `uninstall.sh` are strict POSIX `/bin/sh` scripts (no `zsh` dependency required on Linux/WSL/container hosts) and auto-detect `$SHELL` when invoked without flags:
+
 ```sh
-./install.sh            # Installs Zsh completion (Oh My Zsh or XDG site-functions)
+./install.sh            # Auto-detects $SHELL (zsh, bash, or fish) and installs matching completion
 ./install.sh --all      # Installs Zsh, Bash, and Fish completions
 ```
 

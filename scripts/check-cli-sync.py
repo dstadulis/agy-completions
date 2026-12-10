@@ -79,11 +79,19 @@ def lint_fish_syntax(fish_path: Path, errors: list[str]) -> None:
 
 
 def check_shell_syntax(errors: list[str]) -> None:
+    posix_sh_files = [
+        REPO_ROOT / "install.sh",
+        REPO_ROOT / "uninstall.sh",
+        REPO_ROOT / "tests/posix_installer.test.sh",
+    ]
+    for sf in posix_sh_files:
+        proc = subprocess.run(["/bin/sh", "-n", str(sf)], capture_output=True, text=True)
+        if proc.returncode != 0:
+            errors.append(f"/bin/sh -n failed on {sf.relative_to(REPO_ROOT)}: {proc.stderr.strip()}")
+
     zsh_files = [
         REPO_ROOT / "completions/zsh/_agy",
         REPO_ROOT / "oh-my-zsh/plugins/agy/agy.plugin.zsh",
-        REPO_ROOT / "install.sh",
-        REPO_ROOT / "uninstall.sh",
         REPO_ROOT / "scripts/sync-copies.sh",
         REPO_ROOT / "scripts/stage-upstream.sh",
     ]
